@@ -1,0 +1,78 @@
+[
+{
+	"uri": "//localhost:1313/1-gioithieu/",
+	"title": "1. Giới thiệu chi tiết",
+	"tags": [],
+	"description": "",
+	"content": "Giới thiệu chi tiết Workshop này hướng dẫn bạn xây dựng một nền tảng đào tạo DevOps trên AWS bằng các công cụ giao diện tích hợp, không cần file cấu hình bên ngoài. Bạn sẽ:\nTạo một EC2 instance chạy Jenkins để thực hành pipeline. Sử dụng S3 để lưu trữ tài liệu đào tạo (PDF, video). Dùng DynamoDB để theo dõi tiến độ người dùng. Tìm hiểu cách tối ưu chi phí bằng cách dọn dẹp tài nguyên. Kiến trúc:\nEC2 instance chạy Jenkins (môi trường thực hành). S3 bucket lưu trữ nội dung. DynamoDB table theo dõi tiến độ. Tất cả được tạo qua AWS Console. Tiếp tục với Chuẩn bị Môi trường\n"
+},
+{
+	"uri": "//localhost:1313/2-chuanbi/",
+	"title": "2. Chuẩn bị Môi trường",
+	"tags": [],
+	"description": "",
+	"content": "Chuẩn bị Môi trường Đảm bảo bạn có tài khoản AWS với quyền admin để thực hiện workshop.\nĐăng nhập AWS Management Console tại https://console.aws.amazon.com/.\nTìm \u0026ldquo;IAM\u0026rdquo; trong thanh tìm kiếm và chọn dịch vụ. Trong IAM, chọn \u0026ldquo;Roles\u0026rdquo; \u0026gt; \u0026ldquo;Create role\u0026rdquo;.\nChọn Trusted entity type: AWS service.\nChọn Use case: EC2.\nNhấn Next. Tìm và chọn chính sách AdministratorAccess.\nĐặt tên role: DevOpsTrainingRole. Nhấn Create role. Tiếp tục với Triển khai EC2 với Jenkins\n"
+},
+{
+	"uri": "//localhost:1313/3-trienkhai/",
+	"title": "3. Triển khai EC2 với Jenkins",
+	"tags": [],
+	"description": "",
+	"content": "Triển khai EC2 với Jenkins Tạo một EC2 instance chạy Jenkins trực tiếp trên AWS Console.\nTìm \u0026ldquo;EC2\u0026rdquo; trong AWS Console, chọn \u0026ldquo;Instances\u0026rdquo; \u0026gt; \u0026ldquo;Launch instances\u0026rdquo;. Cấu hình instance:\nName: DevOpsTrainingJenkins.\nAMI: Chọn \u0026ldquo;Amazon Linux \u0026ldquo;.\nInstance type: t2.micro (miễn phí).\nKey pair: Tạo mới hoặc chọn key pair hiện có. (lưu file .pem nếu tạo mới).\nNetwork settings: Cho phép HTTP (port 80) và TCP tùy chỉnh (port 8080) trong Security Group.\nIAM Role: Chọn DevOpsTrainingRole. Nhấn Launch instance và chờ instance chạy. Cài đặt Jenkins:\nKết nối vào instance qua SSH (dùng key pair). Chạy lệnh: sudo dnf update -y sudo dnf install java-11-amazon-corretto -y sudo wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/redhat-stable/jenkins.repo sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io.key sudo dnf install jenkins -y sudo systemctl start jenkins sudo systemctl enable jenkins Lấy mật khẩu ban đầu:\nsudo cat /var/lib/jenkins/secrets/initialAdminPassword Tiếp tục với Truy cập Jenkins và Thực hành\n"
+},
+{
+	"uri": "//localhost:1313/4-truycap/",
+	"title": "4. Truy cập Jenkins và Thực hành",
+	"tags": [],
+	"description": "",
+	"content": "Truy cập Jenkins và Thực hành Truy cập Jenkins để tạo pipeline thực hành.\nTrong EC2 Console, chọn instance DevOpsTrainingJenkins, sao chép Public IPv4 DNS.\nMở trình duyệt, truy cập http://[Public-DNS]:8080.\nNhập mật khẩu ban đầu từ bước trước. Cài đặt plugin đề xuất và tạo tài khoản admin. Tạo pipeline mẫu:\nChọn New Item \u0026gt; Pipeline. Đặt tên: DevOpsSamplePipeline. Dán script pipeline cơ bản: pipeline { agent any stages { stage(\u0026#39;Hello\u0026#39;) { steps { echo \u0026#39;Hello, DevOps Training!\u0026#39; } } } } Nhấn Save và Build Now. Tiếp tục với Lưu trữ Nội dung trên S3\n"
+},
+{
+	"uri": "//localhost:1313/5-luutru/",
+	"title": "5. Lưu trữ Nội dung trên S3",
+	"tags": [],
+	"description": "",
+	"content": "Lưu trữ Nội dung trên S3 Tạo S3 bucket để lưu tài liệu đào tạo.\nTìm \u0026ldquo;S3\u0026rdquo; trong AWS Console, chọn Create bucket.\nBucket name: devops-training-content-[your-unique-id] (thay [your-unique-id] bằng một chuỗi duy nhất, ví dụ: user123).\nRegion: Chọn vùng gần nhất (ví dụ: us-east-1).\nObject Ownership: ACLs enabled.\nNhấn Create bucket. Upload tài liệu:\nMở bucket vừa tạo, nhấn Upload.\nChọn file PDF hoặc video đào tạo, nhấn Upload. Tiếp tục với Theo dõi Tiến độ với DynamoDB\n"
+},
+{
+	"uri": "//localhost:1313/6-theodoi/",
+	"title": "6. Theo dõi Tiến độ với DynamoDB",
+	"tags": [],
+	"description": "",
+	"content": "Theo dõi Tiến độ với DynamoDB Tạo DynamoDB table để lưu tiến độ người dùng.\nTìm \u0026ldquo;DynamoDB\u0026rdquo; trong AWS Console, chọn Create table.\nTable name: DevOpsProgress.\nPartition key: UserID (String).\nNhấn Create table. Thêm item mẫu:\nMở table, chọn Explore table items \u0026gt; Create item.\nThêm:\nUserID: user1. Progress: Completed Lab 1. Nhấn Create item.\nTiếp tục với Dọn dẹp Tài nguyên\n"
+},
+{
+	"uri": "//localhost:1313/7-dondep/",
+	"title": "7. Dọn dẹp Tài nguyên",
+	"tags": [],
+	"description": "",
+	"content": "Dọn dẹp Tài nguyên Xóa tài nguyên để tránh chi phí.\nXóa EC2 instance:\nTrong EC2 Console, chọn instance DevOpsTrainingJenkins. Chọn Instance state \u0026gt; Terminate instance. Xóa S3 bucket:\nTrong S3 Console, chọn bucket devops-training-content-[your-unique-id].\nNhấn Empty (xóa hết nội dung) \u0026gt; Delete. Xóa DynamoDB table:\nTrong DynamoDB Console, chọn table DevOpsProgress. Nhấn Delete \u0026gt; xác nhận. Tiếp tục với Lưu ý và Hướng dẫn\n"
+},
+{
+	"uri": "//localhost:1313/8-luuy/",
+	"title": "8. Lưu ý và Hướng dẫn",
+	"tags": [],
+	"description": "",
+	"content": "Lưu ý và Hướng dẫn Kiểm tra quyền IAM: Đảm bảo DevOpsTrainingRole có đủ quyền trước khi triển khai. Tối ưu chi phí: Luôn xóa tài nguyên sau khi hoàn thành để tránh phát sinh chi phí. Mở rộng: Thêm API Gateway hoặc CloudWatch để cải thiện UX và phân tích. Tài liệu tham khảo: Xem AWS Documentation để tìm hiểu thêm về EC2, S3, DynamoDB. Kết thúc workshop. Cảm ơn bạn đã tham gia!\n"
+},
+{
+	"uri": "//localhost:1313/categories/",
+	"title": "Categories",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/",
+	"title": "Nền tảng Đào tạo và Phát triển Kỹ năng DevOps",
+	"tags": [],
+	"description": "",
+	"content": "Nền tảng Đào tạo và Phát triển Kỹ năng DevOps Nâng cao Kỹ năng DevOps với Các Phòng Thực hành Tự động trên AWS Tổng quan Workshop này hướng dẫn bạn xây dựng một nền tảng đào tạo DevOps cơ bản trên AWS, sử dụng các công cụ có sẵn trong AWS Console để triển khai môi trường thực hành (EC2 với Jenkins), lưu trữ nội dung (S3), và theo dõi tiến độ (DynamoDB). Không cần file bên ngoài, bạn sẽ thao tác trực tiếp trên giao diện AWS để tạo tài nguyên, giúp dễ dàng tiếp cận và thực hành.\nMục tiêu:\nTriển khai môi trường DevOps tự động (EC2 chạy Jenkins). Lưu trữ tài liệu đào tạo trên S3. Theo dõi tiến độ người dùng với DynamoDB. Dọn dẹp tài nguyên để tối ưu chi phí. Thời gian ước tính: 45 phút.\nNội dung Giới thiệu chi tiết Chuẩn bị Môi trường Triển khai EC2 với Jenkins Truy cập Jenkins và Thực hành Lưu trữ Nội dung trên S3 Theo dõi Tiến độ với DynamoDB Dọn dẹp Tài nguyên Lưu ý và Hướng dẫn Tiếp tục với Giới thiệu chi tiết\n"
+},
+{
+	"uri": "//localhost:1313/tags/",
+	"title": "Tags",
+	"tags": [],
+	"description": "",
+	"content": ""
+}]
